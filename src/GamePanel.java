@@ -29,7 +29,6 @@ public class GamePanel extends JPanel{
             text1 = new Font("ClearSansBold", Font.BOLD, 110);
             text2 = new Font("ClearSansBold", Font.PLAIN, 22);
 
-
             try
             {
                 img = ImageIO.read(new File(filename));
