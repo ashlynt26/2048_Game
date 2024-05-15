@@ -19,8 +19,8 @@ public class GamePanel extends JPanel{
     private Block bigBlock;
     private Block smallBlock;
 
-    //private Paddle paddle;
-    //private Ball ball;
+    private Numbers number;
+    private final ArrayList<Numbers> numberList = new ArrayList<Numbers>();
 
     private final ArrayList<Block> blockList = new ArrayList<Block>();
 
@@ -54,10 +54,9 @@ public class GamePanel extends JPanel{
                 }
             }
 
-           /* paddle = new Paddle(600/2 - blockWidth, 800 * 0.9 - blockHeight,
-                    blockWidth * 2, blockHeight/2, Color.BLACK);
-
-           ball = new Ball(600/2 - blockWidth/4, 800/2, blockWidth/2, blockWidth/2);
+           number = new Numbers(90, 620,
+                    100, 100, Color.BLACK);
+            numberList.add(number);
 
            addKeyListener(new KeyAdapter() {
                 @Override
@@ -65,22 +64,31 @@ public class GamePanel extends JPanel{
                     System.out.println("Key pressed");
                     if (e.getKeyCode() == KeyEvent.VK_LEFT)
                     {
-                        paddle.move(true);
+                        number.moveLeft(true);
                         System.out.println("Left movement code will go here.");
                     }
                     if (e.getKeyCode() == KeyEvent.VK_RIGHT)
                     {
-                        paddle.move(false);
+                        number.moveLeft(false);
                         System.out.println("Right movement code will go here.");
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_UP)
+                    {
+                        number.moveUp(true);
+                        System.out.println("Up movement code will go here.");
+                    }
+                    if (e.getKeyCode() == KeyEvent.VK_DOWN)
+                    {
+                        number.moveUp(false);
+                        System.out.println("Down movement code will go here.");
                     }
                     repaint();
                 }
             });
             setFocusable(true);
 
-            */
 
-            Timer timer = new Timer(10, new ActionListener() {
+            Timer timer = new Timer(5, new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
                    // updateGame();
@@ -120,24 +128,9 @@ public class GamePanel extends JPanel{
             g.drawString(str2, 75, 215);
 
 
-            // paddle.paintSelf(g);
-           // ball.paintSelf(g);
+            number.paintSelf(g);
+
 
         }
-/*
-        public void updateGame()
-        {
-            Rectangle2D.Double futureBounds = ball.project();
-            if(futureBounds.intersects(paddle.getBounds()) || futureBounds.getY() < 0)
-            {
-                ball.bounceVertically();
-            }
-            else if(futureBounds.getX() < 0 || futureBounds.getX() > 600 - ball.getWidth())
-            {
-                ball.bounceHorizontally();
-            }
 
-            ball.update();
-        }
- */
     }

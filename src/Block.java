@@ -10,15 +10,16 @@ public class Block extends Rectangle2D.Double{
             this.color = c;
         }
 
-        public Block (double x, double y , double width, double height)
+       public Block (double x, double y , double width, double height, int value)
         {
             super(x, y, width, height);
-            color = getRandomColor();
+            color = getColor();
         }
 
-        private Color getRandomColor()
+        private Color getColor()
         {
             //0 - 255
+            // if the "number" of the block is a certain value --> color is specific
             int r = (int)(Math.random() * 256);
             int g = (int)(Math.random() * 256);
             int b = (int)(Math.random() * 256);

@@ -16,5 +16,4 @@ public class BackFrame extends JFrame{
                     (int) screenSize.getHeight() / 2 - getHeight() / 2);
 
         }
-
     }
