@@ -1,6 +1,6 @@
 import java.awt.*;
 
-public class Numbers extends Block {
+public class Numbers extends Block{
 
     private int value;
 
@@ -32,6 +32,10 @@ public class Numbers extends Block {
                 x = 420;
             }
         }
+
+        Numbers num = new Numbers(0, 0,
+                100, 100, Color.BLACK);
+        GamePanel.addToArray(num);
     }
 
     public void moveUp(boolean movingUp)
@@ -57,9 +61,11 @@ public class Numbers extends Block {
                 y = 620;
             }
         }
+
+        Numbers num = new Numbers(0, 0,
+                100, 100, Color.BLACK);
+        GamePanel.addToArray(num);
     }
-
-
 
 }
 

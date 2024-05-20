@@ -20,7 +20,7 @@ public class GamePanel extends JPanel{
     private Block smallBlock;
 
     private Numbers number;
-    private final ArrayList<Numbers> numberList = new ArrayList<Numbers>();
+    private static Numbers[][] numberArray = new Numbers[4][4];
 
     private final ArrayList<Block> blockList = new ArrayList<Block>();
 
@@ -56,7 +56,10 @@ public class GamePanel extends JPanel{
 
            number = new Numbers(90, 620,
                     100, 100, Color.BLACK);
-            numberList.add(number);
+            int random1 = (int) (Math.random() * 4);
+            int random2 = (int) (Math.random() * 4);
+            numberArray[random1][random2] = number;
+
 
            addKeyListener(new KeyAdapter() {
                 @Override
@@ -99,8 +102,94 @@ public class GamePanel extends JPanel{
 
         }
 
+    public static void addToArray(Numbers num) {
+        int random3 = (int) (Math.random() * 4);
+        int random4 = (int) (Math.random() * 4);
+        int x;
+        int y;
+        if(random3 == 0)
+        {
+            x = 90;
+        }
+        if(random3 == 1)
+        {
+            x = 200;
+        }
+        if(random3 == 2)
+        {
+            x = 310;
+        }
+        else
+        {
+            x = 420;
+        }
 
-        @Override
+        if(random4 == 0)
+        {
+            y = 290;
+        }
+        if(random4 == 1)
+        {
+            y = 400;
+        }
+        if(random4 == 2)
+        {
+            y = 510;
+        }
+        else
+        {
+            y = 620;
+        }
+        num = new Numbers(x, y,
+                100, 100, Color.BLACK);
+        while(true) {
+            if(numberArray[random3][random4] == null)
+            {
+                numberArray[random3][random4] = num;
+                break;
+            }
+            random3 = (int) (Math.random() * 4);
+            random4 = (int) (Math.random() * 4);
+            if(random3 == 0)
+            {
+                x = 90;
+            }
+            if(random3 == 1)
+            {
+                x = 200;
+            }
+            if(random3 == 2)
+            {
+                x = 310;
+            }
+            else
+            {
+                x = 420;
+            }
+
+            if(random4 == 0)
+            {
+                y = 290;
+            }
+            if(random4 == 1)
+            {
+                y = 400;
+            }
+            if(random4 == 2)
+            {
+                y = 510;
+            }
+            else
+            {
+                y = 620;
+            }
+            num = new Numbers(x, y,
+                    100, 100, Color.BLACK);
+        }
+    }
+
+
+    @Override
         protected void paintComponent(Graphics g)
         {
             if (img != null)
@@ -127,8 +216,16 @@ public class GamePanel extends JPanel{
             g.setColor (Color.BLACK); //Sets the color of the font
             g.drawString(str2, 75, 215);
 
-
-            number.paintSelf(g);
+            for(Numbers[] n : numberArray)
+            {
+                for(Numbers nums : n)
+                {
+                    if(nums != null)
+                    {
+                        nums.paintSelf(g);
+                    }
+                }
+            }
 
 
         }
