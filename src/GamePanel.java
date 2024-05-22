@@ -5,7 +5,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
@@ -19,8 +18,8 @@ public class GamePanel extends JPanel{
     private Block bigBlock;
     private Block smallBlock;
 
-    private Numbers number;
-    private static Numbers[][] numberArray = new Numbers[4][4];
+    private Number number;
+    private Number[][] numberArray = new Number[4][4];
 
     private final ArrayList<Block> blockList = new ArrayList<Block>();
 
@@ -54,10 +53,12 @@ public class GamePanel extends JPanel{
                 }
             }
 
-           number = new Numbers(90, 620,
-                    100, 100, Color.BLACK);
             int random1 = (int) (Math.random() * 4);
             int random2 = (int) (Math.random() * 4);
+            number = new Number(0,0,
+                    100, 100, Color.BLACK);
+            number = new Number(number.setX(random1), number.setY(random2),
+                    100, 100, Color.BLACK);
             numberArray[random1][random2] = number;
 
 
@@ -67,22 +68,22 @@ public class GamePanel extends JPanel{
                     System.out.println("Key pressed");
                     if (e.getKeyCode() == KeyEvent.VK_LEFT)
                     {
-                        number.moveLeft(true);
+                        moveLeft(true);
                         System.out.println("Left movement code will go here.");
                     }
                     if (e.getKeyCode() == KeyEvent.VK_RIGHT)
                     {
-                        number.moveLeft(false);
+                        moveLeft(false);
                         System.out.println("Right movement code will go here.");
                     }
                     if (e.getKeyCode() == KeyEvent.VK_UP)
                     {
-                        number.moveUp(true);
+                        moveUp(true);
                         System.out.println("Up movement code will go here.");
                     }
                     if (e.getKeyCode() == KeyEvent.VK_DOWN)
                     {
-                        number.moveUp(false);
+                        moveUp(false);
                         System.out.println("Down movement code will go here.");
                     }
                     repaint();
@@ -102,92 +103,109 @@ public class GamePanel extends JPanel{
 
         }
 
-    public static void addToArray(Numbers num) {
-        int random3 = (int) (Math.random() * 4);
-        int random4 = (int) (Math.random() * 4);
-        int x;
-        int y;
-        if(random3 == 0)
-        {
-            x = 90;
-        }
-        if(random3 == 1)
-        {
-            x = 200;
-        }
-        if(random3 == 2)
-        {
-            x = 310;
-        }
-        else
-        {
-            x = 420;
-        }
-
-        if(random4 == 0)
-        {
-            y = 290;
-        }
-        if(random4 == 1)
-        {
-            y = 400;
-        }
-        if(random4 == 2)
-        {
-            y = 510;
-        }
-        else
-        {
-            y = 620;
-        }
-        num = new Numbers(x, y,
-                100, 100, Color.BLACK);
+    public void addToArray(Number num) {
+        int random3;
+        int random4;
         while(true) {
+            random3 = (int) (Math.random() * 4);
+            random4 = (int) (Math.random() * 4);
+            num = new Number(0, 0,
+                    100, 100, Color.BLACK);
+            num = new Number(num.setX(random3), num.setY(random4),
+                    100, 100, Color.BLACK);
+
             if(numberArray[random3][random4] == null)
             {
                 numberArray[random3][random4] = num;
                 break;
             }
-            random3 = (int) (Math.random() * 4);
-            random4 = (int) (Math.random() * 4);
-            if(random3 == 0)
-            {
-                x = 90;
-            }
-            if(random3 == 1)
-            {
-                x = 200;
-            }
-            if(random3 == 2)
-            {
-                x = 310;
-            }
-            else
-            {
-                x = 420;
-            }
-
-            if(random4 == 0)
-            {
-                y = 290;
-            }
-            if(random4 == 1)
-            {
-                y = 400;
-            }
-            if(random4 == 2)
-            {
-                y = 510;
-            }
-            else
-            {
-                y = 620;
-            }
-            num = new Numbers(x, y,
-                    100, 100, Color.BLACK);
         }
     }
 
+    public void moveLeft(boolean movingLeft)
+    {
+        if(movingLeft)
+        {
+            for (int r = 0; r < numberArray.length; r++) {
+                for (int c = numberArray[0].length-1; c >= 0; c--)
+                {
+                    if (c != 0)
+                    {
+                        if(numberArray[r][c] != null)
+                        {
+                            numberArray[r][c-1] = numberArray[r][c];
+                            numberArray[r][c] = null;
+                            numberArray[r][c-1].leftX();
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            for (int r = 0; r < numberArray.length; r++) {
+                for (int c = 0; c < numberArray[0].length; c++)
+                {
+                    if (c < numberArray[0].length-1)
+                    {
+                        if(numberArray[r][c] != null)
+                        {
+                            numberArray[r][c+1] = numberArray[r][c];
+                            numberArray[r][c] = null;
+                            numberArray[r][c+1].rightX();
+                        }
+                    }
+                }
+            }
+        }
+
+        Number num = new Number(0, 0, 100, 100, Color.BLACK);
+        addToArray(num);
+    }
+
+    public void moveUp(boolean movingUp)
+    {
+        if(movingUp)
+        {
+            for (int r = numberArray.length-1; r >= 0; r--)
+            {
+                for (int c = 0; c < numberArray[0].length; c++)
+                {
+                    if (r != 0)
+                    {
+                        if(numberArray[r][c] != null)
+                        {
+                            numberArray[r-1][c] = numberArray[r][c];
+                            numberArray[r][c] = null;
+                            numberArray[r-1][c].upY();
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            for (int r = 0; r < numberArray.length; r++)
+            {
+                for (int c = numberArray[0].length-1; c >= 0; c--)
+                {
+                    if (r < numberArray.length-1)
+                    {
+                        if(numberArray[r][c] != null)
+                        {
+                            numberArray[r+1][c] = numberArray[r][c];
+                            numberArray[r][c] = null;
+                            numberArray[r+1][c].downY();
+                        }
+                    }
+                }
+            }
+
+        }
+
+        Number num = new Number(0, 0, 100, 100, Color.BLACK);
+        addToArray(num);
+    }
 
     @Override
         protected void paintComponent(Graphics g)
@@ -216,9 +234,9 @@ public class GamePanel extends JPanel{
             g.setColor (Color.BLACK); //Sets the color of the font
             g.drawString(str2, 75, 215);
 
-            for(Numbers[] n : numberArray)
+            for(Number[] n : numberArray)
             {
-                for(Numbers nums : n)
+                for(Number nums : n)
                 {
                     if(nums != null)
                     {
