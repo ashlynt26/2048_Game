@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
@@ -124,6 +125,7 @@ public class GamePanel extends JPanel{
 
     public void moveLeft(boolean movingLeft)
     {
+        boolean moved = false;
         if(movingLeft)
         {
             for (int r = 0; r < numberArray.length; r++) {
@@ -136,6 +138,7 @@ public class GamePanel extends JPanel{
                             numberArray[r][c-1] = numberArray[r][c];
                             numberArray[r][c] = null;
                             numberArray[r][c-1].leftX();
+                            moved = true;
                         }
                     }
                 }
@@ -153,18 +156,22 @@ public class GamePanel extends JPanel{
                             numberArray[r][c+1] = numberArray[r][c];
                             numberArray[r][c] = null;
                             numberArray[r][c+1].rightX();
+                            moved = true;
                         }
                     }
                 }
             }
         }
-
-        Number num = new Number(0, 0, 100, 100, Color.BLACK);
-        addToArray(num);
+        if(moved)
+        {
+          //  Number num = new Number(0, 0, 100, 100, Color.BLACK);
+           // addToArray(num);
+        }
     }
 
     public void moveUp(boolean movingUp)
     {
+        boolean moved = false;
         if(movingUp)
         {
             for (int r = numberArray.length-1; r >= 0; r--)
@@ -178,6 +185,7 @@ public class GamePanel extends JPanel{
                             numberArray[r-1][c] = numberArray[r][c];
                             numberArray[r][c] = null;
                             numberArray[r-1][c].upY();
+                            moved = true;
                         }
                     }
                 }
@@ -196,15 +204,17 @@ public class GamePanel extends JPanel{
                             numberArray[r+1][c] = numberArray[r][c];
                             numberArray[r][c] = null;
                             numberArray[r+1][c].downY();
+                            moved = true;
                         }
                     }
                 }
             }
-
         }
-
-        Number num = new Number(0, 0, 100, 100, Color.BLACK);
-        addToArray(num);
+        if(moved)
+        {
+           // Number num = new Number(0, 0, 100, 100, Color.BLACK);
+           // addToArray(num);
+        }
     }
 
     @Override
@@ -248,4 +258,6 @@ public class GamePanel extends JPanel{
 
         }
 
-    }
+
+}
+

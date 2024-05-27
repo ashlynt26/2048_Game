@@ -15,5 +15,6 @@ public class BackFrame extends JFrame{
             setLocation((int) screenSize.getWidth() / 2 - getWidth() / 2,
                     (int) screenSize.getHeight() / 2 - getHeight() / 2);
 
+
         }
     }
