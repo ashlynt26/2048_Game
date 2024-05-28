@@ -1,16 +1,6 @@
-/******************************************************************************
- *  Compilation:  javac StdAudio.java
- *  Execution:    java StdAudio
- *  Dependencies: none
- *
- *  Simple library for reading, writing, and manipulating audio.
- *
- ******************************************************************************/
-
 import javax.sound.sampled.Clip;
 
 import java.io.File;
-import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.IOException;
 
@@ -18,8 +8,6 @@ import java.net.URL;
 
 import java.util.LinkedList;
 
-
-import javax.sound.sampled.AudioFileFormat;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
@@ -28,192 +16,8 @@ import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.SourceDataLine;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
-/**
- *  The {@code StdAudio} class provides static methods for
- *  playing, reading, and saving audio.
- *  It uses a simple audio model that allows you
- *  to send one sample to the sound card at a time.
- *  Each sample is a real number between –1.0 and +1.0.
- *  The samples are played in real time using a sampling
- *  rate of 44,100 Hz.
- *  In addition to playing individual samples, standard audio supports
- *  reading, writing, and playing audio files in a variety of standard formats.
- *  <p>
- *  <b>Getting started.</b>
- *  To use this class, you must have {@code StdAudio} in your Java classpath.
- *  Here are three possible ways to do this:
- *  <ul>
- *  <li> If you ran our autoinstaller, use the commands
- *  {@code javac-introcs} and {@code java-introcs} (or {@code javac-algs4}
- *  and {@code java-algs4}) when compiling and executing. These commands
- *  add {@code stdlib.jar} (or {@code algs4.jar}) to the Java classpath, which
- *  provides access to {@code StdAudio}.
- *  <li> Download <a href = "https://introcs.cs.princeton.edu/java/code/stdlib.jar">stdlib.jar</a>
- *  (or <a href = "https://algs4.cs.princeton.edu/code/algs4.jar">algs4.jar</a>)
- *  and add it to the Java classpath.
- *  <li> Download <a href = "https://introcs.cs.princeton.edu/java/stdlib/StdAudio.java">StdAudio.java</a>
- *  and put it in the working directory.
- *  </ul>
- *  <p>
- *  As a test, cut-and-paste the following short program into your editor:
- *  <pre>
- *   public class TestStdAudio {
- *       public static void main(String[] args) {
- *           double freq = 440.0;
- *           for (int i = 0; i &lt; StdAudio.SAMPLE_RATE; i++) {
- *               double sample = 0.5 * Math.sin(2 * Math.PI * freq * i / StdAudio.SAMPLE_RATE);
- *               StdAudio.play(sample);
- *           }
- *           StdAudio.drain();
- *       }
- *   }
- *  </pre>
- *  <p>
- *  If you compile and execute the program, you should hear a pure tone
- *  whose frequency is concert A (440 Hz).
- *
- *  <p>
- *  <b>Playing audio samples.</b>
- *  You can use the following two methods to play individual audio samples:
- *  <ul>
- *  <li> {@link #play(double sample)}
- *  <li> {@link #play(double[] samples)}
- *  </ul>
- *  <p>
- *  Each method sends the specified sample (or samples) to the sound card.
- *  The individual samples are real numbers between –1.0 and +1.0. If a
- *  sample is outside this range, it will be <em>clipped</em> (rounded to
- *  –1.0 or +1.0). The samples are played in real time using a sampling
- *  rate of 44,100 Hz.
- *
- *  <p>
- *  <b>Playing audio files.</b>
- *  You can use the following method to play an audio file:
- *  <ul>
- *  <li> {@link #play(String filename)}
- *  </ul>
- *  <p>
- *  It plays an audio file (in WAVE, AU, AIFF, or MIDI format) and does
- *  not return until the audio file is finished playing. This can produce
- *  particularly striking programs with minimal code.
- *  For example, the following code fragment plays a drum loop:
- *
- *  <pre>
- *   while (true) {
- *       StdAudio.play("BassDrum.wav");
- *       StdAudio.play("SnareDrum.wav");
- *   }
- *  </pre>
- *
- *  The individual audio files
- *  (such as <a href = "https://introcs.cs.princeton.edu/java/stdlib/BassDrum.wav">BassDrum.wav</a>
- *  and <a href = "https://introcs.cs.princeton.edu/java/stdlib/SnareDrum.wav">SnareDrum.wav</a>)
- *  must be accessible to Java, typically
- *  by being in the same directory as the {@code .class} file.
- *  <p>
- *
- *  <b>Reading and writing audio files.</b>
- *  You can read and write audio files using the following two methods:
- *  <ul>
- *  <li> {@link #read(String filename)}
- *  <li> {@link #save(String filename, double[] samples)}
- *  </ul>
- *  <p>
- *  The first method reads audio samples from an audio file
- *  (in WAVE, AU, AIFF, or MIDI format)
- *  and returns them as a double array with values between –1.0 and +1.0.
- *  The second method saves the samples in the specified double array to an
- *  audio file (in WAVE, AU, or AIFF format).
- *
- *  <p>
- *  <b>Audio file formats.</b>
- *  {@code StdAudio} relies on the
- *  <a href = "https://www.oracle.com/java/technologies/javase/jmf-211-formats.html">Java Media Framework</a>
- *  for reading, writing, and playing  audio files. You should be able to read or play files
- *  in WAVE, AU, AIFF, and MIDI formats and save them to WAVE, AU, and AIFF formats.
- *  The file extensions corresponding to WAVE, AU, AIFF, and MIDI files
- *  are {@code .wav}, {@code .au}, {@code .aiff}, and {@code .midi},
- *  respectively.
- *  Some systems support additional audio file formats, but probably not MP3 or M4A.
- *  <p>
- *  The Java Media Framework supports a variety of different <em>audio data formats</em>,
- *  which includes
- *  <ul>
- *  <Li> the sampling rate (e.g., 44,100 Hz);
- *  <li> the number of bits per sample per channel (e.g., 8-bit or 16-bit);
- *  <li> the number of channels (e.g., monaural or stereo);
- *  <li> the byte ordering (e.g., little endian or big endian); and
- *  <li> the encoding scheme (typically linear PCM).
- *  </ul>
- *  <p>
- *  When saving files, {@code StdAudio} uses a sampling rate of 44,100 Hz,
- *  16 bits per sample, monaural audio, little endian, and linear PCM encoding.
- *  When reading files, {@code StdAudio} converts to a sammpling rate of 44,100 Hz,
- *  with 16 bits per sample.
- *
- *  <p>
- *  <b>Recording audio.</b>
- *  You can use the following methods to record audio samples that are
- *  played as a result of calls to {@link #play(double sample)} or
- *  {@link #play(double[] samples)}. To record audio samples that are
- *  played as a result of calls to {@link #play(String filename)},
- *  first read them into an array using {@link #read(String filename)}
- *  and call {@link #play(double[] samples)} on that array.
- *  <ul>
- *  <li> {@link #startRecording()}
- *  <li> {@link #stopRecording()}
- *  </ul>
- *  <p>
- *  The method {@link #startRecording()} begins recording audio.
- *  The method {@link #stopRecording()} stops recording and returns the recorded
- *  samples as an array of doubles.
- *  <p>
- *  {@code StdAudio} does not currently support recording audio that calls
- *  either {@link #play(String filename)} or
- *  {@link #playInBackground(String filename)}, as these may use different
- *  data formats, such as 8-bit and stereo.
- *  <p>
- *  <b>Playing audio files in a background thread.</b>
- *  You can use the following methods to play an audio file in a background thread
- *  (e.g., as a background score in your program).
- *  <ul>
- *  <li> {@link #playInBackground(String filename)}
- *  <li> {@link #stopInBackground()}
- *  </ul>
- *  <p>
- *  Each call to the first method plays the specified sound in a separate background
- *  thread. Unlike with the {@code play()} methods, your program will not wait
- *  for the samples to finish playing before continuing.
- *  It supports playing an audio file in WAVE, AU, AIFF, or MIDI format.
- *  It is possible to play
- *  multiple audio files simultaneously (in separate background threads).
- *  The second method stops the playing of all audio in background threads.
- *  <p>
- *  <b>Draining standard audio.</b>
- *  On some systems, your Java program may terminate before all of the samples have been
- *  sent to the sound card. To prevent this, it is recommend that you call the
- *  following method to indicate that you are done using standard audio:
- *  <ul>
- *  <li> {@link #drain()}
- *  </ul>
- *  <p>
- *  The method drains any samples queued to the sound card that have not yet been
- *  sent to the sound card.
- *  <p>
- *  <b>Reference.</b>
- *  For additional documentation,
- *  see <a href="https://introcs.cs.princeton.edu/15inout">Section 1.5</a> of
- *  <em>Computer Science: An Interdisciplinary Approach</em>
- *  by Robert Sedgewick and Kevin Wayne.
- *
- *  @author Robert Sedgewick
- *  @author Kevin Wayne
- */
 public final class StdAudio {
 
-    /**
-     *  The sample rate: 44,100 Hz for CD quality audio.
-     */
     public static final int SAMPLE_RATE = 44100;
 
     private static final int BYTES_PER_SAMPLE = 2;       // 16-bit audio
@@ -222,12 +26,8 @@ public final class StdAudio {
     private static final int SAMPLE_BUFFER_SIZE = 4096;
 
     private static final int MONO   = 1;
-    private static final int STEREO = 2;
     private static final boolean LITTLE_ENDIAN = false;
-    private static final boolean BIG_ENDIAN    = true;
     private static final boolean SIGNED        = true;
-    private static final boolean UNSIGNED      = false;
-
 
     private static SourceDataLine line;   // to play the sound
     private static byte[] buffer;         // our internal buffer
@@ -259,9 +59,6 @@ public final class StdAudio {
             line = (SourceDataLine) AudioSystem.getLine(info);
             line.open(format, SAMPLE_BUFFER_SIZE * BYTES_PER_SAMPLE);
 
-            // the internal buffer is a fraction of the actual buffer size, this choice is arbitrary
-            // it gets divided because we can't expect the buffered data to line up exactly with when
-            // the sound card decides to push out its samples.
             buffer = new byte[SAMPLE_BUFFER_SIZE * BYTES_PER_SAMPLE/3];
         }
         catch (LineUnavailableException e) {
@@ -320,24 +117,6 @@ public final class StdAudio {
         line.drain();
     }
 
-
-    /**
-     * Closes standard audio.
-     */
-/*
-    public static void close() {
-        drain();
-        line.stop();
-    }
-*/
-    /**
-     * Writes one sample (between –1.0 and +1.0) to standard audio.
-     * If the sample is outside the range, it will be clipped
-     * (rounded to –1.0 or +1.0).
-     *
-     * @param  sample the sample to play
-     * @throws IllegalArgumentException if the sample is {@code Double.NaN}
-     */
     public static void play(double sample) {
         if (Double.isNaN(sample)) throw new IllegalArgumentException("sample is NaN");
 
@@ -352,7 +131,7 @@ public final class StdAudio {
 
         // convert to bytes
         short s = (short) (MAX_16_BIT * sample);
-        if (sample == 1.0) s = Short.MAX_VALUE;   // special case since 32768 not a short
+        if (sample == 1.0) s = Short.MAX_VALUE;
         buffer[bufferSize++] = (byte) s;
         buffer[bufferSize++] = (byte) (s >> 8);   // little endian
 
@@ -360,21 +139,6 @@ public final class StdAudio {
         if (bufferSize >= buffer.length) {
             line.write(buffer, 0, buffer.length);
             bufferSize = 0;
-        }
-    }
-
-    /**
-     * Writes the array of samples (between –1.0 and +1.0) to standard audio.
-     * If a sample is outside the range, it will be clipped.
-     *
-     * @param  samples the array of samples to play
-     * @throws IllegalArgumentException if any sample is {@code Double.NaN}
-     * @throws IllegalArgumentException if {@code samples} is {@code null}
-     */
-    public static void play(double[] samples) {
-        if (samples == null) throw new IllegalArgumentException("argument to play() is null");
-        for (int i = 0; i < samples.length; i++) {
-            play(samples[i]);
         }
     }
 
@@ -461,15 +225,6 @@ public final class StdAudio {
                     queue.enqueue(sample);
                 }
 
-                // little endian, stereo (perhaps, for a future version that supports stereo)
-                /*
-                for (int i = 0; i < count/4; i++) {
-                    double left  = ((short) (((bytes[4*i + 1] & 0xFF) << 8) | (bytes[4*i + 0] & 0xFF))) / ((double) MAX_16_BIT);
-                    double right = ((short) (((bytes[4*i + 3] & 0xFF) << 8) | (bytes[4*i + 2] & 0xFF))) / ((double) MAX_16_BIT);
-                    double sample = (left + right) / 2.0;
-                    queue.enqueue(sample);
-                }
-                */
             }
             toAudioInputStream.close();
             fromAudioInputStream.close();
@@ -480,71 +235,6 @@ public final class StdAudio {
         }
     }
 
-    /**
-     * Saves the double array as an audio file (using WAV, AU, or AIFF format).
-     * The file extension must be either {@code .wav}, {@code .au},
-     * or {@code .aiff}.
-     * The format uses a sampling rate of 44,100 Hz, 16-bit audio,
-     * mono, signed PCM, ands little Endian.
-     *
-     * @param  filename the name of the audio file
-     * @param  samples the array of samples
-     * @throws IllegalArgumentException if unable to save {@code filename}
-     * @throws IllegalArgumentException if {@code samples} is {@code null}
-     * @throws IllegalArgumentException if {@code filename} is {@code null}
-     * @throws IllegalArgumentException if {@code filename} extension is not
-     *         {@code .wav}, {@code .au}, or {@code .aiff}.
-     */
-    public static void save(String filename, double[] samples) {
-        if (filename == null) {
-            throw new IllegalArgumentException("filename is null");
-        }
-        if (samples == null) {
-            throw new IllegalArgumentException("samples[] is null");
-        }
-
-        // assumes 16-bit samples with sample rate = 44,100 Hz
-        // use 16-bit audio, mono, signed PCM, little Endian
-        AudioFormat format = new AudioFormat(SAMPLE_RATE, 16, MONO, SIGNED, LITTLE_ENDIAN);
-        byte[] data = new byte[2 * samples.length];
-        for (int i = 0; i < samples.length; i++) {
-            int temp = (short) (samples[i] * MAX_16_BIT);
-            if (samples[i] == 1.0) temp = Short.MAX_VALUE;   // special case since 32768 not a short
-            data[2*i + 0] = (byte) temp;
-            data[2*i + 1] = (byte) (temp >> 8);   // little endian
-        }
-
-
-        // now save the file
-        try (ByteArrayInputStream bais = new ByteArrayInputStream(data);
-             AudioInputStream ais = new AudioInputStream(bais, format, samples.length)) {
-
-            if (filename.endsWith(".wav") || filename.endsWith(".WAV")) {
-                if (!AudioSystem.isFileTypeSupported(AudioFileFormat.Type.WAVE, ais)) {
-                    throw new IllegalArgumentException("saving to WAVE file format is not supported on this system");
-                }
-                AudioSystem.write(ais, AudioFileFormat.Type.WAVE, new File(filename));
-            }
-            else if (filename.endsWith(".au") || filename.endsWith(".AU")) {
-                if (!AudioSystem.isFileTypeSupported(AudioFileFormat.Type.AU, ais)) {
-                    throw new IllegalArgumentException("saving to AU file format is not supported on this system");
-                }
-                AudioSystem.write(ais, AudioFileFormat.Type.AU, new File(filename));
-            }
-            else if (filename.endsWith(".aif") || filename.endsWith(".aiff") || filename.endsWith(".AIF") || filename.endsWith(".AIFF")) {
-                if (!AudioSystem.isFileTypeSupported(AudioFileFormat.Type.AIFF, ais)) {
-                    throw new IllegalArgumentException("saving to AIFF file format is not supported on this system");
-                }
-                AudioSystem.write(ais, AudioFileFormat.Type.AIFF, new File(filename));
-            }
-            else {
-                throw new IllegalArgumentException("file extension for saving must be .wav, .au, or .aif");
-            }
-        }
-        catch (IOException ioe) {
-            throw new IllegalArgumentException("unable to save file '" + filename + "'", ioe);
-        }
-    }
 
     /**
      * Stops the playing of all audio files in background threads.
@@ -580,9 +270,6 @@ public final class StdAudio {
             this.filename = filename;
         }
 
-        // https://www3.ntu.edu.sg/home/ehchua/programming/java/J8c_PlayingSound.html
-        // play a wav or aif file
-        // javax.sound.sampled.Clip fails for long clips (on some systems)
         public void run() {
             AudioInputStream ais = getAudioInputStreamFromFile(filename);
 
@@ -636,7 +323,6 @@ public final class StdAudio {
 
         try {
             Clip clip = AudioSystem.getClip();
-            // Clip clip = (Clip) AudioSystem.getLine(new Line.Info(Clip.class));
             clip.open(ais);
             clip.loop(Clip.LOOP_CONTINUOUSLY);
         }
@@ -657,36 +343,6 @@ public final class StdAudio {
                 }
             }
         }).start();
-    }
-
-
-    /**
-     * Turns on audio recording.
-     */
-    public static void startRecording() {
-        if (!isRecording) {
-            recordedSamples = new QueueOfDoubles();
-            isRecording = true;
-        }
-        else {
-            throw new IllegalStateException("startRecording() must not be called twice in a row");
-        }
-    }
-
-    /**
-     * Turns off audio recording and returns the recorded samples.
-     * @return the array of recorded samples
-     */
-    public static double[] stopRecording() {
-        if (isRecording) {
-            double[] results = recordedSamples.toArray();
-            isRecording = false;
-            recordedSamples = null;
-            return results;
-        }
-        else {
-            throw new IllegalStateException("stopRecording() must be called after calling startRecording()");
-        }
     }
 
 
@@ -717,12 +373,6 @@ public final class StdAudio {
         public void enqueue(double item) {
             if (n == a.length) resize(2*a.length);    // double length of array if necessary
             a[n++] = item;                            // add item
-        }
-
-
-        // number of items in queue
-        public int size() {
-            return n;
         }
 
         // return the items as an array of length n

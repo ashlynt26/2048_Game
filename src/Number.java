@@ -2,12 +2,22 @@ import java.awt.*;
 
 public class Number extends Block{
 
-    private int value;
+    private Color c;
 
     public Number(double x , double y, double width, double height, Color c)
     {
         super(x, y, width, height, c);
-        value = 2;
+    }
+
+    public Number(double x , double y, double width, double height, int value)
+    {
+        super(x, y, width, height, value);
+    }
+
+
+    public Number merge()
+    {
+        return new Number(x,y,width,height,getValue());
     }
 
     public double setX(int random1)
@@ -92,7 +102,7 @@ public class Number extends Block{
         g.setColor (Color.WHITE); //Sets the color of the font
         Font text = new Font("ClearSansBold", Font.PLAIN, 100);
         g.setFont(text);
-        g.drawString(Integer.toString(value), (int)x+20, (int)y+80);
+        g.drawString(Integer.toString(getValue()), (int)x+20, (int)y+80);
 
     }
 

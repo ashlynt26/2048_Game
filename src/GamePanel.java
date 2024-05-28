@@ -5,7 +5,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
-import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
@@ -16,13 +15,9 @@ public class GamePanel extends JPanel{
     private final Font text1;
     private final Font text2;
 
-    private Block bigBlock;
-    private Block smallBlock;
+    private final Number[][] numberArray = new Number[4][4];
 
-    private Number number;
-    private Number[][] numberArray = new Number[4][4];
-
-    private final ArrayList<Block> blockList = new ArrayList<Block>();
+    private final ArrayList<Block> blockList = new ArrayList<>();
 
 
         public GamePanel(String filename)
@@ -39,7 +34,7 @@ public class GamePanel extends JPanel{
                 System.out.println(e);
             }
 
-            bigBlock = new Block(75, 275, 460, 460, Color.BLACK);
+            Block bigBlock = new Block(75, 275, 460, 460, Color.BLACK);
             blockList.add(bigBlock);
 
             int y = 180;
@@ -49,19 +44,24 @@ public class GamePanel extends JPanel{
                 y+= (100+10);
                 for(int c = 0; c < 4; c++)
                 {
-                    smallBlock = new Block(x,y, 100, 100, Color.WHITE);
+                    Block smallBlock = new Block(x, y, 100, 100, Color.WHITE);
                     blockList.add(smallBlock);
                     x+= (100+10);
                 }
             }
 
-            int random1 = (int) (Math.random() * 4);
+           /* int random1 = (int) (Math.random() * 4);
             int random2 = (int) (Math.random() * 4);
-            number = new Number(0,0,
+            Number number = new Number(0, 0,
                     100, 100, Color.BLACK);
             number = new Number(number.setX(random1), number.setY(random2),
                     100, 100, Color.BLACK);
-            numberArray[random1][random2] = number;
+            numberArray[random1][random2] = number; */
+
+            Number number1 = new Number(90, 290, 100, 100, Color.BLACK);
+            Number number2 = new Number(200,290,100,100,Color.BLACK);
+            numberArray[0][0] = number1;
+            numberArray[0][1] = number2;
 
 
            addKeyListener(new KeyAdapter() {
@@ -97,7 +97,6 @@ public class GamePanel extends JPanel{
             Timer timer = new Timer(5, new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                   // updateGame();
                     repaint();
                 }
             });
@@ -105,13 +104,13 @@ public class GamePanel extends JPanel{
 
         }
 
-    public void addToArray(Number num) {
+    public void addToArray() {
         int random3;
         int random4;
         while(true) {
             random3 = (int) (Math.random() * 4);
             random4 = (int) (Math.random() * 4);
-            num = new Number(0, 0,
+            Number num = new Number(0, 0,
                     100, 100, Color.BLACK);
             num = new Number(num.setX(random3), num.setY(random4),
                     100, 100, Color.BLACK);
@@ -154,10 +153,26 @@ public class GamePanel extends JPanel{
                     {
                         if(numberArray[r][c] != null)
                         {
-                            numberArray[r][c+1] = numberArray[r][c];
-                            numberArray[r][c] = null;
-                            numberArray[r][c+1].rightX();
-                            moved = true;
+                            if(numberArray[r][c+1] != null)
+                            {
+                                if(numberArray[r][c+1].getValue() == numberArray[r][c].getValue())
+                                {
+                                    numberArray[r][c] = null;
+                                    numberArray[r][c+1] = numberArray[r][c+1].merge();
+                                    moved = true;
+                                }
+                                else
+                                {
+                                    moved = false;
+                                }
+                            }
+                            else
+                            {
+                                numberArray[r][c+1] = numberArray[r][c];
+                                numberArray[r][c] = null;
+                                numberArray[r][c+1].rightX();
+                                moved = true;
+                            }
                         }
                     }
                 }
@@ -165,8 +180,7 @@ public class GamePanel extends JPanel{
         }
         if(moved)
         {
-          //  Number num = new Number(0, 0, 100, 100, Color.BLACK);
-           // addToArray(num);
+        // addToArray();
         }
     }
 
@@ -213,8 +227,7 @@ public class GamePanel extends JPanel{
         }
         if(moved)
         {
-           // Number num = new Number(0, 0, 100, 100, Color.BLACK);
-           // addToArray(num);
+         //  addToArray();
         }
     }
 
@@ -242,7 +255,7 @@ public class GamePanel extends JPanel{
 
             String str2 = "Join the tiles, get to 2048!";
             g.setFont(text2);
-            g.setColor (Color.BLACK); //Sets the color of the font
+            g.setColor(Color.BLACK); //Sets the color of the font
             g.drawString(str2, 75, 215);
 
             for(Number[] n : numberArray)

@@ -1,39 +1,37 @@
-package components;
-
 import javax.swing.*;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
 
-public class StartScreen extends JPanel implements ActionListener {
+public class StartScreen extends JPanel {
     protected JButton b1;
+    public static JFrame frame = new JFrame("StartScreen");
+
 
     public StartScreen() {
         ImageIcon middleButtonIcon = createImageIcon("buttonImage.png");
 
-        b1 = new JButton("Ready to start!", middleButtonIcon);
+        b1 = new JButton(middleButtonIcon);
         b1.setVerticalTextPosition(AbstractButton.BOTTOM);
         b1.setHorizontalTextPosition(AbstractButton.CENTER);
 
-        b1.setMnemonic(KeyEvent.VK_M);
-        b1.setActionCommand("disable");
-
-
         //Listen for actions on buttons 1 and 3.
-        b1.addActionListener(this);
+        b1.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e)
+            {
+                frame.setVisible(false);
+            }
+        });
         add(b1);
 
-        setPreferredSize(new Dimension(300, 400));
+        setPreferredSize(new Dimension(1150, 250));
 
         // Add a border to the panel to see its boundaries
-        setBorder(BorderFactory.createLineBorder(java.awt.Color.BLUE));
+        setBorder(BorderFactory.createLineBorder(java.awt.Color.BLACK));
     }
 
-    public void actionPerformed(ActionEvent e) {
-        b1.setEnabled(!"close".equals(e.getActionCommand()));
-    }
 
     /** Returns an ImageIcon, or null if the path was invalid. */
     protected static ImageIcon createImageIcon(String path) {
@@ -50,17 +48,19 @@ public class StartScreen extends JPanel implements ActionListener {
     private static void createAndShowGUI() {
 
         //Create and set up the window.
-        JFrame frame = new JFrame("StartScreen");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         //Create and set up the content pane.
         StartScreen newContentPane = new StartScreen();
         newContentPane.setOpaque(true); //content panes must be opaque
         frame.setContentPane(newContentPane);
+        frame.setLocationRelativeTo(null);
 
         //Display the window.
         frame.pack();
         frame.setVisible(true);
+
+
     }
 
     public static void main(String[] args) {
