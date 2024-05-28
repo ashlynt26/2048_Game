@@ -43,6 +43,7 @@ public class StartScreen extends JPanel implements ActionListener {
         } else {
             System.err.println("Couldn't find file: " + path);
             return null;
+
         }
     }
 

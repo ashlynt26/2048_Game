@@ -24,6 +24,7 @@ public class GamePanel extends JPanel{
 
     private final ArrayList<Block> blockList = new ArrayList<Block>();
 
+
         public GamePanel(String filename)
         {
             text1 = new Font("ClearSansBold", Font.BOLD, 110);
