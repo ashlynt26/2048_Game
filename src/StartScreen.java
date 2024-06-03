@@ -11,12 +11,14 @@ public class StartScreen extends JPanel {
 
     public StartScreen() {
         ImageIcon middleButtonIcon = createImageIcon("buttonImage.png");
+        //adding a new image to pop up at the start (instructions)
 
         b1 = new JButton(middleButtonIcon);
         b1.setVerticalTextPosition(AbstractButton.BOTTOM);
         b1.setHorizontalTextPosition(AbstractButton.CENTER);
+        //setting the position of the given button
 
-        //Listen for actions on buttons 1 and 3.
+        //Listen for actions on button 1
         b1.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e)
@@ -25,6 +27,7 @@ public class StartScreen extends JPanel {
             }
         });
         add(b1);
+        //adding the button and making it disappear when clicked on
 
         setPreferredSize(new Dimension(1150, 250));
 
@@ -70,4 +73,5 @@ public class StartScreen extends JPanel {
             }
         });
     }
+    //creating the frame and button --> calling it to appear
 }

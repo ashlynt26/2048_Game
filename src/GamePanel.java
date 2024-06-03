@@ -22,8 +22,9 @@ public class GamePanel extends JPanel{
 
         public GamePanel(String filename)
         {
-            text1 = new Font("ClearSansBold", Font.BOLD, 110);
-            text2 = new Font("ClearSansBold", Font.PLAIN, 22);
+            //Fillipo Rasetta Moini helped remove the font type error (TimesRoman)
+            text1 = new Font("TimesRoman", Font.BOLD, 110);
+            text2 = new Font("TimesRoman", Font.PLAIN, 22);
 
             try
             {
@@ -34,6 +35,7 @@ public class GamePanel extends JPanel{
                 System.out.println(e);
             }
 
+            //creating the background features, white blocks and grid to move on
             Block bigBlock = new Block(75, 275, 460, 460, Color.BLACK);
             blockList.add(bigBlock);
 
@@ -50,20 +52,14 @@ public class GamePanel extends JPanel{
                 }
             }
 
-           /* int random1 = (int) (Math.random() * 4);
+            //initializes the first block in a random starting place
+            int random1 = (int) (Math.random() * 4);
             int random2 = (int) (Math.random() * 4);
-            Number number = new Number(0, 0,
+            Number startNumber = new Number(random1, random2,
                     100, 100, Color.BLACK);
-            number = new Number(number.setX(random1), number.setY(random2),
-                    100, 100, Color.BLACK);
-            numberArray[random1][random2] = number; */
+            numberArray[random1][random2] = startNumber;
 
-            Number number1 = new Number(90, 290, 100, 100, Color.BLACK);
-            Number number2 = new Number(200,290,100,100,Color.BLACK);
-            numberArray[0][0] = number1;
-            numberArray[0][1] = number2;
-
-
+            //key events to respond to user clicks
            addKeyListener(new KeyAdapter() {
                 @Override
                 public void keyPressed(KeyEvent e) {
@@ -89,6 +85,8 @@ public class GamePanel extends JPanel{
                         System.out.println("Down movement code will go here.");
                     }
                     repaint();
+                    //will call the repaint() method after every key click
+                    //blocks should move and so must be redrawn on the screen
                 }
             });
             setFocusable(true);
@@ -104,15 +102,13 @@ public class GamePanel extends JPanel{
 
         }
 
+    // then adds to the array of stored blocks
+    //this method adds a new block to the grid in a random, empty position
     public void addToArray() {
-        int random3;
-        int random4;
         while(true) {
-            random3 = (int) (Math.random() * 4);
-            random4 = (int) (Math.random() * 4);
-            Number num = new Number(0, 0,
-                    100, 100, Color.BLACK);
-            num = new Number(num.setX(random3), num.setY(random4),
+            int random3 = (int) (Math.random() * 4);
+            int random4 = (int) (Math.random() * 4);
+            Number num = new Number(random3, random4,
                     100, 100, Color.BLACK);
 
             if(numberArray[random3][random4] == null)
@@ -123,8 +119,27 @@ public class GamePanel extends JPanel{
         }
     }
 
+    //if the entire screen is full --> the game over screen pops up + stops game
+    //slightly modified version, even if a move is still possible but screen is full will end
+    public boolean gameOver()
+    {
+        int count = 0;
+        for (int r = 0; r < numberArray.length; r++)
+        {
+            for (int c = 0; c < numberArray[0].length; c++)
+            {
+                if(numberArray[r][c] == null)
+                {
+                    count++;
+                }
+            }
+        }
+        return count == 0;
+    }
+
     public void moveLeft(boolean movingLeft)
     {
+        //movement for each of the blocks, has to update the grid storing + each blocks x/y
         boolean moved = false;
         if(movingLeft)
         {
@@ -135,16 +150,37 @@ public class GamePanel extends JPanel{
                     {
                         if(numberArray[r][c] != null)
                         {
-                            numberArray[r][c-1] = numberArray[r][c];
-                            numberArray[r][c] = null;
-                            numberArray[r][c-1].leftX();
-                            moved = true;
+                            if(numberArray[r][c].getValue() == 2048)
+                            {
+                                //if the user gets to 2048 value --> win screen pops up
+                                //game will end here
+                                WinScreen.main(null);
+                            }
+                            if (numberArray[r][c - 1] != null) {
+                                if (numberArray[r][c - 1].getValue() == numberArray[r][c].getValue()) {
+                                    numberArray[r][c] = null;
+                                    numberArray[r][c - 1] = numberArray[r][c - 1].merge();
+                                    moved = true;
+                                }
+                                //if both of the values are the same and next to each other of 2 blocks
+                                //they will merge together using the merge() method
+                            }
+                            else
+                            {
+                                numberArray[r][c - 1] = numberArray[r][c];
+                                numberArray[r][c] = null;
+                                numberArray[r][c - 1].leftX();
+                                moved = true;
+                                //if the space next to a block in the given direction is empty the block
+                                //will shift into that space as far as possible to the end of the screen
+                            }
                         }
                     }
                 }
             }
         }
         else
+        //same as above in the right direction
         {
             for (int r = 0; r < numberArray.length; r++) {
                 for (int c = 0; c < numberArray[0].length; c++)
@@ -153,6 +189,10 @@ public class GamePanel extends JPanel{
                     {
                         if(numberArray[r][c] != null)
                         {
+                            if(numberArray[r][c].getValue() == 2048)
+                            {
+                                WinScreen.main(null);
+                            }
                             if(numberArray[r][c+1] != null)
                             {
                                 if(numberArray[r][c+1].getValue() == numberArray[r][c].getValue())
@@ -160,10 +200,6 @@ public class GamePanel extends JPanel{
                                     numberArray[r][c] = null;
                                     numberArray[r][c+1] = numberArray[r][c+1].merge();
                                     moved = true;
-                                }
-                                else
-                                {
-                                    moved = false;
                                 }
                             }
                             else
@@ -180,10 +216,19 @@ public class GamePanel extends JPanel{
         }
         if(moved)
         {
-        // addToArray();
+            addToArray();
+            //if the block is "moved" a new block has to be created in a random space
+            //calls the addToArray() method
+        }
+        if(gameOver())
+        {
+            LoseScreen.main(null);
+            //checking if the entire grid is full with the gameOver() method
+            //will call the loseScreen() method to end the game
         }
     }
 
+    //same as above, movement for the up and down directions
     public void moveUp(boolean movingUp)
     {
         boolean moved = false;
@@ -197,10 +242,26 @@ public class GamePanel extends JPanel{
                     {
                         if(numberArray[r][c] != null)
                         {
-                            numberArray[r-1][c] = numberArray[r][c];
-                            numberArray[r][c] = null;
-                            numberArray[r-1][c].upY();
-                            moved = true;
+                            if(numberArray[r][c].getValue() == 2048)
+                            {
+                                WinScreen.main(null);
+                            }
+                            if(numberArray[r-1][c] != null)
+                            {
+                                if(numberArray[r-1][c].getValue() == numberArray[r][c].getValue())
+                                {
+                                    numberArray[r][c] = null;
+                                    numberArray[r-1][c] = numberArray[r-1][c].merge();
+                                    moved = true;
+                                }
+                            }
+                            else
+                            {
+                                numberArray[r-1][c] = numberArray[r][c];
+                                numberArray[r][c] = null;
+                                numberArray[r-1][c].upY();
+                                moved = true;
+                            }
                         }
                     }
                 }
@@ -216,10 +277,26 @@ public class GamePanel extends JPanel{
                     {
                         if(numberArray[r][c] != null)
                         {
-                            numberArray[r+1][c] = numberArray[r][c];
-                            numberArray[r][c] = null;
-                            numberArray[r+1][c].downY();
-                            moved = true;
+                            if(numberArray[r][c].getValue() == 2048)
+                            {
+                                WinScreen.main(null);
+                            }
+                            if(numberArray[r+1][c] != null)
+                            {
+                                if(numberArray[r+1][c].getValue() == numberArray[r][c].getValue())
+                                {
+                                    numberArray[r][c] = null;
+                                    numberArray[r+1][c] = numberArray[r+1][c].merge();
+                                    moved = true;
+                                }
+                            }
+                            else
+                            {
+                                numberArray[r+1][c] = numberArray[r][c];
+                                numberArray[r][c] = null;
+                                numberArray[r+1][c].downY();
+                                moved = true;
+                            }
                         }
                     }
                 }
@@ -227,13 +304,19 @@ public class GamePanel extends JPanel{
         }
         if(moved)
         {
-         //  addToArray();
+         addToArray();
+        }
+        if(gameOver())
+        {
+            LoseScreen.main(null);
         }
     }
 
+    //this method is to paint or create all the images/animations on the screen
     @Override
         protected void paintComponent(Graphics g)
         {
+            //drawing in the background + colors
             if (img != null)
             {
                 g.drawImage(img, 0,0, getWidth(), getHeight(), null);
@@ -243,11 +326,13 @@ public class GamePanel extends JPanel{
                 g.fillRect(0,0, this.getParent().getWidth(), this.getParent().getHeight());
             }
 
+            //each individual block in the background
             for(Block b : blockList)
             {
                 b.paintSelf(g);
             }
 
+            //creates the text shown at the top of the board
             String str1 = "2048";
             g.setFont(text1);
             g.setColor(Color.BLACK); //Sets the color of the font
@@ -258,6 +343,7 @@ public class GamePanel extends JPanel{
             g.setColor(Color.BLACK); //Sets the color of the font
             g.drawString(str2, 75, 215);
 
+            //for every number block in the number array that is not null --> shown on screen
             for(Number[] n : numberArray)
             {
                 for(Number nums : n)
@@ -269,9 +355,7 @@ public class GamePanel extends JPanel{
                 }
             }
 
-
         }
-
 
 }
 

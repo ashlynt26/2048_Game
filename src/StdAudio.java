@@ -17,57 +17,12 @@ import javax.sound.sampled.SourceDataLine;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
 public final class StdAudio {
-
-    public static final int SAMPLE_RATE = 44100;
-
-    private static final int BYTES_PER_SAMPLE = 2;       // 16-bit audio
-    private static final int BITS_PER_SAMPLE = 16;       // 16-bit audio
-    private static final int MAX_16_BIT = 32768;
-    private static final int SAMPLE_BUFFER_SIZE = 4096;
-
-    private static final int MONO   = 1;
-    private static final boolean LITTLE_ENDIAN = false;
-    private static final boolean SIGNED        = true;
-
     private static SourceDataLine line;   // to play the sound
     private static byte[] buffer;         // our internal buffer
     private static int bufferSize = 0;    // number of samples currently in internal buffer
 
     // queue of background Runnable objects
-    private static LinkedList<BackgroundRunnable> backgroundRunnables = new LinkedList<>();
-
-    // for recording audio
-    private static QueueOfDoubles recordedSamples = null;
-    private static boolean isRecording = false;
-
-    private StdAudio() {
-        // can not instantiate
-    }
-
-    // static initializer
-    static {
-        init();
-    }
-
-    // open up an audio stream
-    private static void init() {
-        try {
-            // 44,100 Hz, 16-bit audio, mono, signed PCM, little endian
-            AudioFormat format = new AudioFormat((float) SAMPLE_RATE, BITS_PER_SAMPLE, MONO, SIGNED, LITTLE_ENDIAN);
-            DataLine.Info info = new DataLine.Info(SourceDataLine.class, format);
-
-            line = (SourceDataLine) AudioSystem.getLine(info);
-            line.open(format, SAMPLE_BUFFER_SIZE * BYTES_PER_SAMPLE);
-
-            buffer = new byte[SAMPLE_BUFFER_SIZE * BYTES_PER_SAMPLE/3];
-        }
-        catch (LineUnavailableException e) {
-            System.out.println(e.getMessage());
-        }
-
-        // no sound gets made before this call
-        line.start();
-    }
+    private static final LinkedList<BackgroundRunnable> backgroundRunnables = new LinkedList<>();
 
     // get an AudioInputStream object from a file
     private static AudioInputStream getAudioInputStreamFromFile(String filename) {
@@ -117,135 +72,6 @@ public final class StdAudio {
         line.drain();
     }
 
-    public static void play(double sample) {
-        if (Double.isNaN(sample)) throw new IllegalArgumentException("sample is NaN");
-
-        // clip if outside [-1, +1]
-        if (sample < -1.0) sample = -1.0;
-        if (sample > +1.0) sample = +1.0;
-
-        // save sample if recording
-        if (isRecording) {
-            recordedSamples.enqueue(sample);
-        }
-
-        // convert to bytes
-        short s = (short) (MAX_16_BIT * sample);
-        if (sample == 1.0) s = Short.MAX_VALUE;
-        buffer[bufferSize++] = (byte) s;
-        buffer[bufferSize++] = (byte) (s >> 8);   // little endian
-
-        // send to sound card if buffer is full
-        if (bufferSize >= buffer.length) {
-            line.write(buffer, 0, buffer.length);
-            bufferSize = 0;
-        }
-    }
-
-    /**
-     * Plays an audio file (in WAVE, AU, AIFF, or MIDI format) and waits for it to finish.
-     * The file extension must be either {@code .wav}, {@code .au},
-     * or {@code .aiff}.
-     *
-     * @param filename the name of the audio file
-     * @throws IllegalArgumentException if unable to play {@code filename}
-     * @throws IllegalArgumentException if {@code filename} is {@code null}
-     */
-    public static void play(String filename) {
-
-        // may not work for streaming file formats
-        if (isRecording) {
-            double[] samples = read(filename);
-            for (double sample : samples)
-                recordedSamples.enqueue(sample);
-        }
-
-        AudioInputStream ais = getAudioInputStreamFromFile(filename);
-        SourceDataLine line = null;
-        int BUFFER_SIZE = 4096; // 4K buffer
-        try {
-            AudioFormat audioFormat = ais.getFormat();
-            DataLine.Info info = new DataLine.Info(SourceDataLine.class, audioFormat);
-            line = (SourceDataLine) AudioSystem.getLine(info);
-            line.open(audioFormat);
-            line.start();
-            byte[] samples = new byte[BUFFER_SIZE];
-            int count;
-            while ((count = ais.read(samples, 0, BUFFER_SIZE)) != -1) {
-                line.write(samples, 0, count);
-            }
-        }
-        catch (IOException | LineUnavailableException e) {
-            e.printStackTrace();
-        }
-        finally {
-            if (line != null) {
-                line.drain();
-                line.close();
-            }
-        }
-    }
-
-
-    /**
-     * Reads audio samples from a file (in WAVE, AU, AIFF, or MIDI format)
-     * and returns them as a double array with values between –1.0 and +1.0.
-     * The file extension must be either {@code .wav}, {@code .au},
-     * or {@code .aiff}.
-     *
-     * @param  filename the name of the audio file
-     * @return the array of samples
-     */
-    public static double[] read(String filename) {
-        // 4K buffer (must be a multiple of 2 for mono or 4 for stereo)
-        int READ_BUFFER_SIZE = 4096;
-
-        // create AudioInputStream from file
-        AudioInputStream fromAudioInputStream = getAudioInputStreamFromFile(filename);
-        AudioFormat fromAudioFormat = fromAudioInputStream.getFormat();
-
-        // normalize AudioInputStream to 44,100 Hz, 16-bit audio, mono, signed PCM, little endian
-        // https://docs.oracle.com/javase/tutorial/sound/converters.html
-        AudioFormat toAudioFormat = new AudioFormat((float) SAMPLE_RATE, BITS_PER_SAMPLE, MONO, SIGNED, LITTLE_ENDIAN);
-        if (!AudioSystem.isConversionSupported(toAudioFormat, fromAudioFormat)) {
-            throw new IllegalArgumentException("system cannot convert from " + fromAudioFormat + " to " + toAudioFormat);
-        }
-        AudioInputStream toAudioInputStream = AudioSystem.getAudioInputStream(toAudioFormat, fromAudioInputStream);
-
-        // extract the audio data and convert to a double[] with each sample between -1 and +1
-        try {
-            QueueOfDoubles queue = new QueueOfDoubles();
-            byte[] bytes = new byte[READ_BUFFER_SIZE];
-            int count;
-            while ((count = toAudioInputStream.read(bytes, 0, READ_BUFFER_SIZE)) != -1) {
-
-                // little endian, monoaural
-                for (int i = 0; i < count/2; i++) {
-                    double sample = ((short) (((bytes[2*i+1] & 0xFF) << 8) | (bytes[2*i] & 0xFF))) / ((double) MAX_16_BIT);
-                    queue.enqueue(sample);
-                }
-
-            }
-            toAudioInputStream.close();
-            fromAudioInputStream.close();
-            return queue.toArray();
-        }
-        catch (IOException ioe) {
-            throw new IllegalArgumentException("could not read '" + filename + "'", ioe);
-        }
-    }
-
-
-    /**
-     * Stops the playing of all audio files in background threads.
-     */
-    public static synchronized void stopInBackground() {
-        for (BackgroundRunnable runnable : backgroundRunnables) {
-            runnable.stop();
-        }
-        backgroundRunnables = new LinkedList<>();
-    }
-
     /**
      * Plays an audio file (in WAVE, AU, AIFF, or MIDI format) in its own
      * background thread. Multiple audio files can be played simultaneously.
@@ -263,7 +89,6 @@ public final class StdAudio {
     }
 
     private static class BackgroundRunnable implements Runnable {
-        private volatile boolean exit = false;
         private final String filename;
 
         public BackgroundRunnable(String filename) {
@@ -284,6 +109,7 @@ public final class StdAudio {
                 line.start();
                 byte[] samples = new byte[BUFFER_SIZE];
                 int count;
+                boolean exit = false;
                 while (!exit && (count = ais.read(samples, 0, BUFFER_SIZE)) != -1) {
                     line.write(samples, 0, count);
                 }
@@ -298,10 +124,6 @@ public final class StdAudio {
                 }
             }
         }
-
-        public void stop() {
-            exit = true;
-        }
     }
 
 
@@ -313,7 +135,6 @@ public final class StdAudio {
      * @throws IllegalArgumentException if {@code filename} is {@code null}
      * @deprecated to be removed in a future update, as it doesn't interact
      *             well with {@link #playInBackground(String filename)} or
-     *             {@link #stopInBackground()}.
      */
     @Deprecated
     public static synchronized void loopInBackground(String filename) {
@@ -345,73 +166,7 @@ public final class StdAudio {
         }).start();
     }
 
-
-    /***************************************************************************
-     * Helper class for reading and recording audio.
-     ***************************************************************************/
-    private static class QueueOfDoubles {
-        private static final int INIT_CAPACITY = 16;
-        private double[] a;   // array of doubles
-        private int n;        // number of items in queue
-
-        // create an empty queue
-        public QueueOfDoubles() {
-            a = new double[INIT_CAPACITY];
-            n = 0;
-        }
-
-        // resize the underlying array holding the items
-        private void resize(int capacity) {
-            assert capacity >= n;
-            double[] temp = new double[capacity];
-            for (int i = 0; i < n; i++)
-                temp[i] = a[i];
-            a = temp;
-        }
-
-        // enqueue item onto the queue
-        public void enqueue(double item) {
-            if (n == a.length) resize(2*a.length);    // double length of array if necessary
-            a[n++] = item;                            // add item
-        }
-
-        // return the items as an array of length n
-        public double[] toArray() {
-            double[] result = new double[n];
-            for (int i = 0; i < n; i++)
-                result[i] = a[i];
-            return result;
-        }
-
-    }
-
-
-    /**
-     * Test client - plays some sound files and concert A.
-     *
-     * @param args the command-line arguments (none should be specified)
-     */
     public static void main(String[] args) {
-        // 440 Hz for 1 sec
-        double freq = 440.0;
-        for (int i = 0; i <= StdAudio.SAMPLE_RATE; i++) {
-            StdAudio.play(0.5 * Math.sin(2*Math.PI * freq * i / StdAudio.SAMPLE_RATE));
-        }
-
-
-        String base = "https://introcs.cs.princeton.edu/java/stdlib/";
-
-        // play some sound files
-        StdAudio.play(base + "test.wav");          // helicopter
-        StdAudio.play(base + "test-22050.wav");    // twenty-four
-        StdAudio.play(base + "test.midi");         // a Mozart measure
-
-        // a sound loop
-        for (int i = 0; i < 10; i++) {
-            StdAudio.play(base + "BaseDrum.wav");
-            StdAudio.play(base + "SnareDrum.wav");
-        }
-
         // need to call this in non-interactive stuff so the program doesn't terminate
         // until all the sound leaves the speaker.
         StdAudio.drain();

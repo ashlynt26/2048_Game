@@ -4,6 +4,7 @@ import java.awt.*;
 public class BackFrame extends JFrame{
         public BackFrame(String title)
         {
+            //creates the main frame, background and screen
             super(title);
             setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             Dimension d = new Dimension(600,800);

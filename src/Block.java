@@ -5,15 +5,19 @@ public class Block extends Rectangle2D.Double{
         private Color c;
         private final int value;
 
+    //squares are rectangles
+    //using the Rectangle2D.Double parent class to help create the blocks
         public Block (double x, double y , double width, double height, Color color)
         {
             super(x, y, width, height);
             this.c = color;
             this.value = 2;
+            //sets the base value to 2
         }
 
     public Block (double x, double y , double width, double height,int _value)
     {
+        //separate constructor for the blocks when merged --> values correspond to colors
         super(x, y, width, height);
         value = _value * 2;
         if(value == 4)
@@ -54,7 +58,7 @@ public class Block extends Rectangle2D.Double{
         }
         else if(value == 2048)
         {
-            c = new Color(238, 232, 233);
+            c = new Color(250, 211, 58);
         }
 
     }
@@ -62,6 +66,7 @@ public class Block extends Rectangle2D.Double{
     {
         return value;
     }
+    // a getter to return the value of a given block
 
 
         public void paintSelf(Graphics g)
